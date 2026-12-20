@@ -1,0 +1,29 @@
+name: Build NOVEX
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Unzip project
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z" -d extracted || true; done
+          ls -R | head -n 100
+      - name: Build APK
+        run: |
+          DIR=$(dirname $(find . -name gradlew | head -n 1))
+          echo "Project in: $DIR"
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVEX-APK
+          path: "**/*.apk"
