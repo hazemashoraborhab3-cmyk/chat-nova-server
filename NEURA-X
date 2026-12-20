@@ -1,0 +1,97 @@
+
+package com.neurax.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { NeuraXApp() }
+    }
+}
+
+@Composable
+fun NeuraXApp() {
+    var message by remember { mutableStateOf("") }
+    var messages by remember {
+        mutableStateOf(listOf("NEURA-X: أهلاً بك! أنا مساعدك الذكي الجديد."))
+    }
+
+    val blue = Color(0xFF168BFF)
+    val dark = Color(0xFF080D18)
+
+    MaterialTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(dark)
+                .padding(16.dp)
+        ) {
+            Text(
+                "NEURA-X",
+                color = blue,
+                fontSize = 28.sp
+            )
+
+            Text(
+                "Your Personal AI",
+                color = Color.LightGray,
+                fontSize = 13.sp
+            )
+
+            Spacer(Modifier.height(20.dp))
+
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(messages) { item ->
+                    Surface(
+                        color = Color(0xFF172236),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            item,
+                            color = Color.White,
+                            modifier = Modifier.padding(14.dp)
+                        )
+                    }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = message,
+                    onValueChange = { message = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("اكتب رسالتك...") },
+                    singleLine = true
+                )
+
+                Button(onClick = {
+                    if (message.isNotBlank()) {
+                        messages = messages + "أنت: $message"
+                        messages = messages +
+                            "NEURA-X: تم استلام رسالتك. محرك الذكاء الاصطناعي لم يُربط بعد."
+                        message = ""
+                    }
+                }) {
+                    Text("إرسال")
+                }
+            }
+        }
+    }
+}
